@@ -11,8 +11,9 @@
     "windows": [
       {
         "title": "Nana",
-        "width": 420,
-        "height": 300,
+        "width": 704,
+        "height": 396,
+        "decorations": false,
         "resizable": false,
         "maximizable": false
       }

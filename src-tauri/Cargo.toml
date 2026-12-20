@@ -14,6 +14,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
 sha2 = "0.10"
+rfd = { version = "0.18.0", default-features = false }
 
 [profile.release]
 opt-level = "s"

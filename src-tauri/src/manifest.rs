@@ -2,19 +2,31 @@ use serde::Deserialize;
 use std::path::{Component, Path};
 use std::sync::OnceLock;
 
-const MANIFEST_URL: &str = "https://github.com/OWNER/REPO/releases/latest/download/manifest.json";
+const MANIFEST_URL: &str =
+    "https://github.com/Vanthanyx/Nana-Releases/releases/latest/download/manifest.json";
 
 const ALLOWED_HOSTS: &[&str] = &[
     "github.com",
     "objects.githubusercontent.com",
     "release-assets.githubusercontent.com",
+    "cdn.modrinth.com",
 ];
+
+pub const PACK_FOLDERS: &[&str] = &["mods", "resourcepacks", "shaderpacks"];
 
 #[derive(Deserialize)]
 pub struct Manifest {
     pub version: String,
-    pub exe: String,
+    pub minecraft: String,
+    pub fabric: String,
+    pub server: Option<Server>,
     pub files: Vec<FileEntry>,
+}
+
+#[derive(Deserialize)]
+pub struct Server {
+    pub name: String,
+    pub address: String,
 }
 
 #[derive(Deserialize)]
@@ -56,29 +68,39 @@ pub async fn fetch() -> Result<Manifest, String> {
 impl Manifest {
     fn validate(&self) -> Result<(), String> {
         let bad = |why: &str| Err(format!("The update server sent a bad manifest ({why})."));
-        if !self.files.iter().any(|f| f.path == self.exe) {
-            return bad("exe is not in the file list");
-        }
+        let mut seen = std::collections::HashSet::new();
         for f in &self.files {
-            if !is_safe_path(&f.path) {
-                return bad("unsafe file path");
+            if !is_pack_path(&f.path) {
+                return bad("file outside mods, resourcepacks or shaderpacks");
+            }
+            if !seen.insert(f.path.to_ascii_lowercase()) {
+                return bad("duplicate file");
             }
             if !is_allowed_url(&f.url) {
-                return bad("download is not from GitHub");
+                return bad("download is not from GitHub or Modrinth");
             }
             if f.sha256.len() != 64 || !f.sha256.bytes().all(|b| b.is_ascii_hexdigit()) {
                 return bad("invalid hash");
+            }
+        }
+        if let Some(s) = &self.server {
+            if s.address.is_empty() || s.address.len() > 255 || s.name.len() > 255 {
+                return bad("invalid server");
             }
         }
         Ok(())
     }
 }
 
-pub fn is_safe_path(path: &str) -> bool {
-    !path.is_empty()
-        && Path::new(path)
-            .components()
-            .all(|c| matches!(c, Component::Normal(_)))
+pub fn is_pack_path(path: &str) -> bool {
+    let mut parts = Path::new(path).components();
+    let top_ok = matches!(parts.next(), Some(Component::Normal(top))
+        if PACK_FOLDERS.iter().any(|f| top.eq_ignore_ascii_case(f)));
+    let rest: Vec<_> = parts.collect();
+    top_ok
+        && !rest.is_empty()
+        && rest.iter().all(|c| matches!(c, Component::Normal(_)))
+        && !path.ends_with(".part")
 }
 
 fn is_allowed_url(url: &str) -> bool {
@@ -92,25 +114,32 @@ mod tests {
     use super::*;
 
     #[test]
-    fn paths() {
-        assert!(is_safe_path("BananaSandwich.exe"));
-        assert!(is_safe_path("data/level1.pak"));
-        assert!(!is_safe_path(""));
-        assert!(!is_safe_path("../evil.exe"));
-        assert!(!is_safe_path("data/../../evil.exe"));
-        assert!(!is_safe_path("C:\\Windows\\evil.exe"));
-        assert!(!is_safe_path("C:evil.exe"));
-        assert!(!is_safe_path("\\evil.exe"));
-        assert!(!is_safe_path("./a.exe"));
+    fn pack_paths() {
+        assert!(is_pack_path("mods/sodium.jar"));
+        assert!(is_pack_path("resourcepacks/pack.zip"));
+        assert!(is_pack_path("shaderpacks/a b.zip"));
+        assert!(is_pack_path("Mods/x.jar"));
+        assert!(!is_pack_path("mods"));
+        assert!(!is_pack_path("mods/"));
+        assert!(!is_pack_path("options.txt"));
+        assert!(!is_pack_path("saves/world/level.dat"));
+        assert!(!is_pack_path("mods/../options.txt"));
+        assert!(!is_pack_path("../mods/x.jar"));
+        assert!(!is_pack_path("C:\\mods\\x.jar"));
+        assert!(!is_pack_path("\\mods\\x.jar"));
+        assert!(!is_pack_path("mods/x.jar.part"));
     }
 
     #[test]
     fn urls() {
         assert!(is_allowed_url(
-            "https://github.com/o/r/releases/download/v1/a.exe"
+            "https://github.com/o/r/releases/download/v1/a.jar"
         ));
-        assert!(!is_allowed_url("http://github.com/a.exe"));
-        assert!(!is_allowed_url("https://github.com.evil.com/a.exe"));
-        assert!(!is_allowed_url("https://example.com/a.exe"));
+        assert!(is_allowed_url(
+            "https://cdn.modrinth.com/data/AANobbMI/versions/x/sodium.jar"
+        ));
+        assert!(!is_allowed_url("http://cdn.modrinth.com/a.jar"));
+        assert!(!is_allowed_url("https://github.com.evil.com/a.jar"));
+        assert!(!is_allowed_url("https://example.com/a.jar"));
     }
 }

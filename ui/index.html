@@ -6,16 +6,29 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <header data-tauri-drag-region>
+      <img src="icon.ico" alt="" width="22" height="22" draggable="false" />
+      NANA
+      <button id="minimize" aria-label="Minimize" title="Minimize">−</button>
+      <button id="close" aria-label="Close" title="Close">×</button>
+    </header>
     <main>
-      <h1>BananaSandwich</h1>
-      <p id="status">Starting…</p>
-      <progress id="bar" hidden></progress>
-      <button id="main" disabled>Play</button>
-      <footer>
-        <span id="version"></span>
-        <button id="repair" class="link" hidden>Repair</button>
-      </footer>
+      <img class="banana" src="banana.png" alt="" draggable="false" />
+      <h1 style="display: inline; margin: 0">NANA</h1>
+      <p class="byline" style="display: inline; margin: 0"> / by BananaSandwich</p>
+      <p id="needs" hidden></p>
+      <p id="status" role="status">Starting…</p>
+      <progress id="bar" aria-label="Progress" hidden></progress>
+      <button id="main" disabled>Checking…</button>
     </main>
+    <footer>
+      <div>
+        <strong id="version"></strong>
+        <p id="folder"></p>
+      </div>
+      <button id="change" hidden>Change folder</button>
+      <button id="repair" hidden>Repair</button>
+    </footer>
     <script src="main.js"></script>
   </body>
 </html>
