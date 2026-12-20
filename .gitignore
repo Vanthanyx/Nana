@@ -1,0 +1,7 @@
+# Build
+/src-tauri/target/
+/src-tauri/gen/
+
+# Updater
+*.key
+*.key.pub

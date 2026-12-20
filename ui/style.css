@@ -1,0 +1,111 @@
+:root {
+  --bg: #1c1a14;
+  --fg: #f5f0dc;
+  --muted: #a39d86;
+  --banana: #ffd84d;
+  --banana-dark: #e6bd1f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.4 "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+  cursor: default;
+}
+
+main {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 24px;
+  color: var(--banana);
+}
+
+#status {
+  margin: 0;
+  min-height: 1.4em;
+  color: var(--muted);
+  text-align: center;
+}
+
+progress {
+  width: 100%;
+  height: 6px;
+  appearance: none;
+  border: 0;
+  border-radius: 3px;
+  background: #3a3628;
+  overflow: hidden;
+}
+
+progress::-webkit-progress-bar {
+  background: #3a3628;
+}
+
+progress::-webkit-progress-value {
+  background: var(--banana);
+}
+
+#main {
+  width: 180px;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--banana);
+  color: var(--bg);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#main:hover:not(:disabled) {
+  background: var(--banana-dark);
+}
+
+#main:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+footer {
+  display: flex;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link:hover:not(:disabled) {
+  color: var(--fg);
+}
+
+.link:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
